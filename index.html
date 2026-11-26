@@ -8973,68 +8973,80 @@ window.fxFrame=function(T,sc,cam,frame,ZM,R){
 })();
 </script>
 <!-- ===== END FINAL CUTSCENE v3 ===== -->
-<script>
-(function(){
-  var MSGS=[
-    "Leaving already? The zombies were just getting to know you 🧟",
-    "Even Voraxis needs a coffee break ☕",
-    "Quit? Your brain was looking delicious... 🧠",
-    "The zombies will miss you. Mostly your brain."
-  ];
-  function bye(){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;inset:0;z-index:999999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:20px sans-serif;padding:20px';
-    d.innerHTML='<div style="font-size:64px">🧟</div><h2>Thanks for playing!</h2><p>Voraxis will return...</p><p style="opacity:.6;font-size:14px">Press Home to close the app</p>';
-    document.body.appendChild(d);
-    try{window.close();}catch(e){}
-  }
-  function quitGame(){
-    if(confirm(MSGS[Math.floor(Math.random()*MSGS.length)]+"\n\nReally quit?")) bye();
-  }
-  function addBtn(){
-    if(document.getElementById('qQuit')) return;
-    var els=document.querySelectorAll('button,div,a,li,span'),p=null;
-    for(var i=0;i<els.length;i++){
-      if(els[i].children.length===0 && /^\s*privacy policy\s*$/i.test(els[i].textContent)){p=els[i];break;}
-    }
-    if(!p) return;
-    var item=p.closest('button,a,li')||p;
-    var b=item.cloneNode(true);
-    b.id='qQuit';
-    b.removeAttribute('href');
-    b.textContent='🚪 QUIT';
-    b.style.color='#ff5555';
-    b.style.opacity='1';
-    b.onclick=function(e){e.preventDefault();e.stopPropagation();quitGame();};
-    item.insertAdjacentElement('afterend',b);
-  }
-  new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
-  addBtn();
-})();
-</script>
-  <style>
-.h-set{
+<!-- ===== SETTINGS + QUIT FIX ===== -->
+<style>
+.h-set{display:none !important}
+.h-set.open{
   display:grid !important;
   grid-template-columns:1fr 1fr !important;
   gap:4px !important;
-  max-height:none !important;
-  overflow:visible !important;
-  z-index:99999 !important;
+  max-height:calc(100vh - 76px) !important;
+  overflow-y:auto !important;
 }
-.h-set button,.h-set a{
-  font-size:11px !important;
-  padding:8px 10px !important;
-  margin:0 !important;
-  white-space:nowrap;
-}
+.h-set button,.h-set a{font-size:11px !important;padding:8px 10px !important;white-space:nowrap}
+#quitBox{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;font-family:Arial,sans-serif}
+#quitBox.show{display:flex}
 </style>
+<div id="quitBox">
+  <div>
+    <div style="font-size:50px">🧟</div>
+    <p id="quitText" style="font-size:18px;margin:12px 0"></p>
+    <div class="btn-row">
+      <button class="btn btn-green" id="quitNo">▶ STAY</button>
+      <button class="btn btn-red" id="quitYes">🚪 QUIT</button>
+    </div>
+  </div>
+</div>
 <script>
-document.addEventListener('DOMContentLoaded',function(){
-  var s=document.getElementById('hSet');
-  if(s)['touchstart','touchend','click'].forEach(function(t){
-    s.addEventListener(t,function(e){e.stopPropagation();},{passive:true});
+(function(){
+'use strict';
+var MSGS=[
+  "Leaving already? The zombies were just getting to know you 🧟",
+  "Even Voraxis needs a coffee break ☕",
+  "Quit? Your brain was looking delicious... 🧠",
+  "The zombies will miss you. Mostly your brain."
+];
+var box=document.getElementById('quitBox'),
+    text=document.getElementById('quitText'),
+    yes=document.getElementById('quitYes'),
+    no=document.getElementById('quitNo');
+
+function closeSettings(){
+  ['hSet','hGear'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.classList.remove('open');
   });
-});
+}
+
+window.quitGame=function(){
+  closeSettings();
+  text.textContent=MSGS[Math.floor(Math.random()*MSGS.length)];
+  yes.style.display='';
+  no.textContent='▶ STAY';
+  box.classList.add('show');
+};
+
+no.onclick=function(){box.classList.remove('show');};
+
+yes.onclick=function(){
+  var C=window.Capacitor;
+  if(C&&C.Plugins&&C.Plugins.App){C.Plugins.App.exitApp();return;}   /* Capacitor */
+  if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return;}   /* Cordova */
+  if(window.Android&&window.Android.exitApp){window.Android.exitApp();return;}   /* Android WebView */
+  try{window.close();}catch(e){}
+  /* shown only if the app did not close */
+  text.textContent='Thanks for playing! Press your phone Home button to leave.';
+  yes.style.display='none';
+  no.textContent='◀ BACK TO GAME';
+};
+
+/* tap anywhere outside Settings to close it */
+document.addEventListener('pointerdown',function(e){
+  if(e.target.closest&&e.target.closest('#hSet,#hGear'))return;
+  closeSettings();
+},true);
+})();
 </script>
+<!-- ===== END SETTINGS + QUIT FIX ===== -->
 </body>
 </html>

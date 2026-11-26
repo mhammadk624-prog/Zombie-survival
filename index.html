@@ -4854,6 +4854,7 @@ home.innerHTML=
 +  '<button id="sCred">🎬 CREDITS</button>'
 +  '<button id="sSnd">🔊 SOUND: ON</button>'
 +  '<a href="privacy.html">Privacy Policy</a>'
++ '<button id="sQuit" style="color:#ff5555" onclick="window.quitGame&&window.quitGame()">🚪 QUIT</button>'
 +'</div>'
 +'<div class="h-left hb">'
 +  '<button class="btn btn-blue" id="hDaily" style="font-size:11px;padding:9px 14px">🎁 DAILY</button>'
@@ -8972,5 +8973,44 @@ window.fxFrame=function(T,sc,cam,frame,ZM,R){
 })();
 </script>
 <!-- ===== END FINAL CUTSCENE v3 ===== -->
+<script>
+(function(){
+  var MSGS=[
+    "Leaving already? The zombies were just getting to know you 🧟",
+    "Even Voraxis needs a coffee break ☕",
+    "Quit? Your brain was looking delicious... 🧠",
+    "The zombies will miss you. Mostly your brain."
+  ];
+  function bye(){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;inset:0;z-index:999999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:20px sans-serif;padding:20px';
+    d.innerHTML='<div style="font-size:64px">🧟</div><h2>Thanks for playing!</h2><p>Voraxis will return...</p><p style="opacity:.6;font-size:14px">Press Home to close the app</p>';
+    document.body.appendChild(d);
+    try{window.close();}catch(e){}
+  }
+  function quitGame(){
+    if(confirm(MSGS[Math.floor(Math.random()*MSGS.length)]+"\n\nReally quit?")) bye();
+  }
+  function addBtn(){
+    if(document.getElementById('qQuit')) return;
+    var els=document.querySelectorAll('button,div,a,li,span'),p=null;
+    for(var i=0;i<els.length;i++){
+      if(els[i].children.length===0 && /^\s*privacy policy\s*$/i.test(els[i].textContent)){p=els[i];break;}
+    }
+    if(!p) return;
+    var item=p.closest('button,a,li')||p;
+    var b=item.cloneNode(true);
+    b.id='qQuit';
+    b.removeAttribute('href');
+    b.textContent='🚪 QUIT';
+    b.style.color='#ff5555';
+    b.style.opacity='1';
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();quitGame();};
+    item.insertAdjacentElement('afterend',b);
+  }
+  new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
+  addBtn();
+})();
+</script>
 </body>
 </html>

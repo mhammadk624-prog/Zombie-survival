@@ -9048,5 +9048,180 @@ document.addEventListener('pointerdown',function(e){
 })();
 </script>
 <!-- ===== END SETTINGS + QUIT FIX ===== -->
+  <!-- ===== SETTINGS + QUIT FIX v2 (funny + horror) ===== -->
+<style>
+.h-set{display:none !important}
+.h-set.open{display:grid !important;grid-template-columns:1fr 1fr !important;gap:4px !important;max-height:calc(100vh - 76px) !important;overflow-y:auto !important}
+.h-set button,.h-set a{font-size:11px !important;padding:8px 10px !important;white-space:nowrap}
+
+#quitBox{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;font-family:Arial,sans-serif;
+  background:radial-gradient(ellipse at center,rgba(20,0,4,.9),rgba(0,0,0,.97));overflow:hidden}
+#quitBox.show{display:flex}
+#quitBox::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,30,0) 40%,rgba(255,0,30,.55));animation:qFlick 2.2s infinite}
+@keyframes qFlick{0%,100%{opacity:.5}8%{opacity:1}10%{opacity:.2}14%{opacity:.9}50%{opacity:.6}52%{opacity:.15}56%{opacity:.8}}
+#quitBox .qin{position:relative;max-width:420px;width:100%;padding:26px 20px 22px;border:1px solid #5a0a14;border-radius:14px;background:rgba(12,4,8,.92);box-shadow:0 0 40px rgba(255,0,40,.25)}
+#quitBox.show .qin{animation:qShake .5s}
+@keyframes qShake{0%,100%{transform:none}20%{transform:translate(-8px,3px) rotate(-1deg)}40%{transform:translate(7px,-4px) rotate(1deg)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}}
+#quitBox .qface{font-size:56px;display:inline-block;animation:qBob 1.6s ease-in-out infinite}
+@keyframes qBob{50%{transform:translateY(-6px) rotate(6deg)}}
+#quitText{font-size:17px;line-height:1.5;margin:12px 0 4px;min-height:3.2em;text-shadow:0 0 10px #ff0030}
+#quitSub{font-size:11px;color:#9a8a90;letter-spacing:1px;min-height:1.4em}
+.qdrip{position:absolute;top:0;width:6px;border-radius:0 0 6px 6px;background:linear-gradient(#8a0010,#c0001a);animation:qDrip 4s ease-in infinite}
+@keyframes qDrip{0%{height:0}60%{height:46px}100%{height:70px;opacity:0}}
+#quitBox .qrow{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:18px;min-height:56px;position:relative}
+#quitNo{font-size:15px;padding:14px 30px}
+#quitYes{font-size:10px;padding:8px 12px;opacity:.85;transition:left .12s,top .12s}
+#quitYes.run{position:fixed;z-index:1000000}
+#qJump{position:fixed;inset:0;z-index:1000001;display:none;align-items:center;justify-content:center;background:#000;font-size:min(70vw,70vh)}
+#qJump.on{display:flex;animation:qShake .35s 2}
+</style>
+
+<div id="quitBox">
+  <div class="qin">
+    <i class="qdrip" style="left:12%;animation-delay:0s"></i>
+    <i class="qdrip" style="left:47%;animation-delay:1.3s"></i>
+    <i class="qdrip" style="left:81%;animation-delay:2.4s"></i>
+    <div class="qface" id="quitFace">🧟</div>
+    <p id="quitText"></p>
+    <div id="quitSub"></div>
+    <div class="qrow">
+      <button class="btn btn-green" id="quitNo">▶ STAY</button>
+      <button class="btn btn-red" id="quitYes">🚪 QUIT</button>
+    </div>
+  </div>
+</div>
+<div id="qJump">🧟</div>
+
+<script>
+(function(){
+'use strict';
+var box=document.getElementById('quitBox'),text=document.getElementById('quitText'),sub=document.getElementById('quitSub'),
+    face=document.getElementById('quitFace'),yes=document.getElementById('quitYes'),no=document.getElementById('quitNo'),
+    jump=document.getElementById('qJump');
+var tries=0,dodges=0;
+
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function num(n){return (n||0).toLocaleString();}
+
+function firstMsg(){
+  var sd=window.saveData||{};
+  var a=[
+    "Leaving already? The zombies were just getting to know you 🧟",
+    "Quit? Your brain was looking delicious... 🧠",
+    "Even Voraxis needs a coffee break ☕",
+    "The zombies will miss you. Mostly your brain.",
+    "Wait! The Hollow King is still out there, waiting."
+  ];
+  if(sd.coins>200)a.push("You still have "+num(sd.coins)+" 🪙 unspent. Dying with money is so sad.");
+  if(sd.best>0)a.push("Your best score is "+num(sd.best)+". The zombies think you can beat it.");
+  if(sd.skillPoints>0)a.push("You have "+sd.skillPoints+" unspent skill points. Think of the headshots!");
+  return pick(a);
+}
+var STEPS=[
+  null,
+  ["Are you sure? The zombies are already crying 😭","Their little undead hearts are breaking.","😢"],
+  ["REALLY sure?? One zombie just fainted.","Please. They have families. Dead ones, but still.","😱"],
+  ["Fine... but the exit door is covered in zombies now 🚪🧟🧟🧟","Press QUIT one more time to fight your way out.","🧟"]
+];
+
+/* groan sound, Web Audio (respects the game's sound switch) */
+function groan(low){
+  try{
+    if(typeof _soundEnabled!=='undefined'&&!_soundEnabled)return;
+    var c=_au(),t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(low?62:95,t);o.frequency.exponentialRampToValueAtTime(low?38:55,t+1.2);
+    l.frequency.value=7;lg.gain.value=6;l.connect(lg);lg.connect(o.frequency);
+    f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(150,t+1.2);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);
+    o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);l.start(t);o.stop(t+1.35);l.stop(t+1.35);
+  }catch(e){}
+}
+function scream(){
+  try{
+    if(typeof _soundEnabled!=='undefined'&&!_soundEnabled)return;
+    var c=_au(),t=c.currentTime;
+    [900,1350,1800].forEach(function(fr,i){
+      var o=c.createOscillator(),g=c.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*1.6,t+.5);
+      g.gain.setValueAtTime(.18-i*.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);
+      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.6);
+    });
+  }catch(e){}
+}
+
+function resetBtn(){
+  yes.classList.remove('run');yes.style.left='';yes.style.top='';
+}
+function closeSettings(){
+  ['hSet','hGear'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('open');});
+}
+
+window.quitGame=function(){
+  closeSettings();
+  tries=0;dodges=0;resetBtn();
+  text.textContent=firstMsg();
+  sub.textContent='';face.textContent='🧟';
+  yes.style.display='';yes.textContent='🚪 QUIT';
+  no.textContent='▶ STAY';
+  box.classList.remove('show');void box.offsetWidth;box.classList.add('show');
+  groan(false);
+};
+
+no.onclick=function(){box.classList.remove('show');resetBtn();};
+
+/* the QUIT button runs away the first 2 times you reach for it */
+function dodge(e){
+  if(dodges>=2||tries>0)return;
+  dodges++;
+  var r=yes.getBoundingClientRect();
+  yes.classList.add('run');
+  var x=Math.random()*(innerWidth-r.width-20)+10,y=Math.random()*(innerHeight-r.height-20)+10;
+  yes.style.left=x+'px';yes.style.top=y+'px';
+  sub.textContent=dodges===1?'Hey! The button is scared of you too 😅':'It moves because it does not want you to go!';
+  if(e&&e.preventDefault)e.preventDefault();
+}
+yes.addEventListener('pointerenter',dodge);
+yes.addEventListener('touchstart',function(e){if(dodges<2&&tries===0){dodge(e);}},{passive:false});
+
+function reallyExit(){
+  var C=window.Capacitor;
+  if(C&&C.Plugins&&C.Plugins.App){C.Plugins.App.exitApp();return;}
+  if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return;}
+  if(window.Android&&window.Android.exitApp){window.Android.exitApp();return;}
+  try{window.close();}catch(e){}
+  resetBtn();
+  face.textContent='👋';
+  text.textContent='Thanks for playing! Press your phone Home button to leave.';
+  sub.textContent='(The zombies are waving goodbye.)';
+  yes.style.display='none';
+  no.textContent='◀ BACK TO GAME';
+}
+
+yes.onclick=function(){
+  if(dodges<2&&tries===0)return;       /* still running away */
+  resetBtn();
+  tries++;
+  if(tries<STEPS.length){
+    var s=STEPS[tries];
+    text.textContent=s[0];sub.textContent=s[1];face.textContent=s[2];
+    box.classList.remove('show');void box.offsetWidth;box.classList.add('show');
+    groan(tries>1);
+    return;
+  }
+  /* final press: 1 in 6 chance of a fake jumpscare before leaving */
+  if(Math.random()<1/6){
+    jump.classList.add('on');scream();
+    setTimeout(function(){jump.classList.remove('on');reallyExit();},900);
+  }else reallyExit();
+};
+
+/* tap anywhere outside Settings to close it */
+document.addEventListener('pointerdown',function(e){
+  if(e.target.closest&&e.target.closest('#hSet,#hGear'))return;
+  closeSettings();
+},true);
+})();
+</script>
+<!-- ===== END SETTINGS + QUIT FIX v2 ===== -->
 </body>
 </html>

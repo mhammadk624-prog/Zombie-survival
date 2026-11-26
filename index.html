@@ -9014,12 +9014,27 @@ window.fxFrame=function(T,sc,cam,frame,ZM,R){
 </script>
   <style>
 .h-set{
-  max-height:calc(100vh - 90px) !important;
-  overflow-y:auto !important;
-  -webkit-overflow-scrolling:touch;
-  touch-action:pan-y !important;
+  display:grid !important;
+  grid-template-columns:1fr 1fr !important;
+  gap:4px !important;
+  max-height:none !important;
+  overflow:visible !important;
   z-index:99999 !important;
 }
+.h-set button,.h-set a{
+  font-size:11px !important;
+  padding:8px 10px !important;
+  margin:0 !important;
+  white-space:nowrap;
+}
 </style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var s=document.getElementById('hSet');
+  if(s)['touchstart','touchend','click'].forEach(function(t){
+    s.addEventListener(t,function(e){e.stopPropagation();},{passive:true});
+  });
+});
+</script>
 </body>
 </html>
